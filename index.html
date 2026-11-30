@@ -1,5 +1,8 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.svg">
+
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>قسّمها - تقسيم حساب المطعم</title>
 <meta name="description" content="قسّم حساب المطعم أو الخروجة بين صحابك بالعدل: كل واحد وطلبه، الخدمة والضريبة، ومين يدفع لمين.">
@@ -76,4 +79,18 @@ $("addP").onclick=()=>{S.p.push("");render()};$("addI").onclick=()=>{S.i.push({n
 const cp=(t,b)=>{(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>$("msg").textContent=b,()=>$("msg").textContent="انسخ يدوي: "+t.slice(0,60))};
 $("copy").onclick=()=>cp(text(),"اتنسخ الحساب ✅");$("link").onclick=()=>cp(location.href,"اتنسخ اللينك ✅");
 load();render();
-</script></body></html>
+</script><script>
+if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').catch(function(){}); }
+</script>
+<!-- زر تثبيت التطبيق (PWA) -->
+<button id="pwa-install-btn" hidden>تثبيت التطبيق</button>
+<div id="pwa-install-help" hidden>
+  <p><strong>تثبيت يدوي:</strong></p>
+  <ul>
+    <li>أندرويد (Chrome): قائمة ⋮ ← «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</li>
+    <li>آيفون (Safari): زر المشاركة ← «إضافة إلى الشاشة الرئيسية».</li>
+    <li>كمبيوتر (Chrome/Edge): أيقونة التثبيت في شريط العنوان ← «تثبيت».</li>
+  </ul>
+</div>
+<script src="./install.js" defer></script>
+</body></html>
