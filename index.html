@@ -22,7 +22,8 @@ button.g{background:#26323f;color:#fff}
 .pay{padding:8px 0;border-bottom:1px dashed #2c3743}
 </style></head><body><div class="app">
 <h1>🧾 قسّمها</h1><div class="sub">حساب الخروجة بالعدل، من غير مشاكل ولا آلة حاسبة</div>
-<div class="card"><h2>مين كان معانا؟</h2><div id="people"></div><button class="b g" id="addP">+ شخص</button></div>
+<div class="card"><h2>مين كان معانا؟</h2><div id="people"></div><button class="b g" id="addP">+ شخص</button>
+<div class="row" style="margin-top:10px"><input id="grpName" placeholder="اسم المجموعة (مثال: شلة الشغل)"><button class="b g" id="grpSave" style="flex:0 0 auto">💾 احفظ المجموعة</button></div><div id="grpList" style="margin-top:8px"></div></div>
 <div class="card"><h2>الأكل والمشاريب (حدد مين شارك في كل صنف، ولو مفيش حد محدد يتقسم على الكل)</h2><div id="items"></div><button class="b g" id="addI">+ صنف</button></div>
 <div class="card"><h2>الخدمة والضريبة والخصم</h2>
 <div class="row"><span>خدمة %</span><input class="sm" id="svc" type="number" value="12" min="0"><span>ضريبة %</span><input class="sm" id="tax" type="number" value="14" min="0"></div>
@@ -80,7 +81,11 @@ $("addP").onclick=()=>{S.p.push("");render()};$("addI").onclick=()=>{S.i.push({n
 ["svc","tax","disc","tip"].forEach(k=>$(k).oninput=e=>{S[k]=+e.target.value||0;upd()});$("payer").onchange=e=>{S.payer=+e.target.value;upd()};
 const cp=(t,b)=>{(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>$("msg").textContent=b,()=>$("msg").textContent="انسخ يدوي: "+t.slice(0,60))};
 $("copy").onclick=()=>cp(text(),"اتنسخ الحساب ✅");$("link").onclick=()=>cp(location.href,"اتنسخ اللينك ✅");
-load();render();
+const GKEY="qassemha_groups_v1";
+function loadGroups(){try{return JSON.parse(localStorage.getItem(GKEY)||"[]")}catch(e){return[]}}
+function renderGroups(){const g=loadGroups(),el=$("grpList");el.innerHTML="";g.forEach((x,i)=>{const r=document.createElement("div");r.className="row";const b=document.createElement("button");b.className="b g";b.textContent="👥 "+x.name+" ("+x.people.length+")";b.onclick=()=>{S.p=x.people.slice();S.i.forEach(it=>it.w=(it.w||[]).filter(k=>k<S.p.length));S.payer=0;render()};const d=document.createElement("button");d.className="x";d.textContent="✕";d.onclick=()=>{const g2=loadGroups();g2.splice(i,1);try{localStorage.setItem(GKEY,JSON.stringify(g2))}catch(e){}renderGroups()};r.appendChild(b);r.appendChild(d);el.appendChild(r)})}
+$("grpSave").onclick=()=>{const nm=$("grpName").value.trim();const ppl=S.p.map(x=>x.trim()).filter(Boolean);if(!nm||ppl.length<2){$("msg").textContent="اكتب اسم المجموعة وضيف شخصين على الأقل";return}const g=loadGroups().filter(x=>x.name!==nm);g.unshift({name:nm.slice(0,40),people:ppl});try{localStorage.setItem(GKEY,JSON.stringify(g.slice(0,20)))}catch(e){}$("grpName").value="";renderGroups();$("msg").textContent="اتحفظت مجموعة «"+nm+"» ✅"};
+load();render();renderGroups();
 </script><script>
 if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').catch(function(){}); }
 </script>
