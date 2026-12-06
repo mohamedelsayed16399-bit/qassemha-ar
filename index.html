@@ -34,8 +34,10 @@ button.g{background:#26323f;color:#fff}
 <script>
 const $=id=>document.getElementById(id);
 let S={p:["أنا","صاحبي"],i:[{n:"بيتزا",pr:200,w:[0,1]}],svc:12,tax:14,disc:0,tip:0,payer:0};
-function load(){try{if(location.hash.length>2){S=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(1)))))}}catch(e){}}
-function save(){try{history.replaceState(null,"","#"+btoa(unescape(encodeURIComponent(JSON.stringify(S)))))}catch(e){}}
+function b64uEncode(bytes){let bin="";bytes.forEach(b=>bin+=String.fromCharCode(b));return btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+function b64uDecode(str){str=str.replace(/-/g,"+").replace(/_/g,"/");while(str.length%4)str+="=";const bin=atob(str);const bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return bytes}
+function load(){try{if(location.hash.length>2){const h=location.hash.slice(1);if(h.startsWith("v2.")){S=JSON.parse(new TextDecoder().decode(b64uDecode(h.slice(3))))}else{S=JSON.parse(decodeURIComponent(escape(atob(h))))}}}catch(e){}}
+function save(){try{history.replaceState(null,"","#"+"v2."+b64uEncode(new TextEncoder().encode(JSON.stringify(S))))}catch(e){}}
 function calc(){
  const n=S.p.length,sub=S.i.reduce((a,b)=>a+(+b.pr||0),0);
  const own=Array(n).fill(0);
@@ -50,15 +52,15 @@ function calc(){
 }
 const fm=v=>(Math.round(v*100)/100).toLocaleString("ar-EG",{maximumFractionDigits:2})+" ج";
 function render(){
- $("people").innerHTML="";S.p.forEach((nm,k)=>{const r=document.createElement("div");r.className="row";r.innerHTML='<input value="'+nm.replace(/"/g,"&quot;")+'"><button class="x">✕</button>';
-  r.children[0].oninput=e=>{S.p[k]=e.target.value;upd(false)};r.children[1].onclick=()=>{if(S.p.length<2)return;S.p.splice(k,1);S.i.forEach(it=>it.w=(it.w||[]).filter(x=>x!==k).map(x=>x>k?x-1:x));if(S.payer>=S.p.length)S.payer=0;else if(S.payer>k)S.payer--;render()};$("people").appendChild(r)});
+ $("people").innerHTML="";S.p.forEach((nm,k)=>{const r=document.createElement("div");r.className="row";const inp=document.createElement("input");inp.value=nm;const xb=document.createElement("button");xb.className="x";xb.textContent="✕";r.appendChild(inp);r.appendChild(xb);
+  inp.oninput=e=>{S.p[k]=e.target.value;upd(false)};xb.onclick=()=>{if(S.p.length<2)return;S.p.splice(k,1);S.i.forEach(it=>it.w=(it.w||[]).filter(x=>x!==k).map(x=>x>k?x-1:x));if(S.payer>=S.p.length)S.payer=0;else if(S.payer>k)S.payer--;render()};$("people").appendChild(r)});
  $("items").innerHTML="";S.i.forEach((it,k)=>{const d=document.createElement("div");d.style.marginBottom="12px";
-  d.innerHTML='<div class="row"><input placeholder="اسم الصنف" value="'+(it.n||"").replace(/"/g,"&quot;")+'"><input class="sm" type="number" min="0" value="'+it.pr+'"><button class="x">✕</button></div><div class="who"></div>';
-  d.querySelectorAll("input")[0].oninput=e=>{it.n=e.target.value;upd(false)};d.querySelectorAll("input")[1].oninput=e=>{it.pr=+e.target.value||0;upd(false)};d.querySelector(".x").onclick=()=>{S.i.splice(k,1);render()};
-  const w=d.querySelector(".who");S.p.forEach((nm,j)=>{const l=document.createElement("label");l.textContent=nm||"؟";if((it.w||[]).includes(j))l.classList.add("on");l.onclick=()=>{it.w=it.w||[];const q=it.w.indexOf(j);q>=0?it.w.splice(q,1):it.w.push(j);render()};w.appendChild(l)});
+  const row=document.createElement("div");row.className="row";const nameInp=document.createElement("input");nameInp.placeholder="اسم الصنف";nameInp.value=it.n||"";const prInp=document.createElement("input");prInp.className="sm";prInp.type="number";prInp.min="0";prInp.value=Number(it.pr)||0;const xb2=document.createElement("button");xb2.className="x";xb2.textContent="✕";row.appendChild(nameInp);row.appendChild(prInp);row.appendChild(xb2);const whoDiv=document.createElement("div");whoDiv.className="who";d.appendChild(row);d.appendChild(whoDiv);
+  nameInp.oninput=e=>{it.n=e.target.value;upd(false)};prInp.oninput=e=>{it.pr=+e.target.value||0;upd(false)};xb2.onclick=()=>{S.i.splice(k,1);render()};
+  const w=whoDiv;S.p.forEach((nm,j)=>{const l=document.createElement("label");l.textContent=nm||"؟";if((it.w||[]).includes(j))l.classList.add("on");l.onclick=()=>{it.w=it.w||[];const q=it.w.indexOf(j);q>=0?it.w.splice(q,1):it.w.push(j);render()};w.appendChild(l)});
   const all=document.createElement("label");all.textContent="الكل";all.onclick=()=>{it.w=S.p.map((_,j)=>j);render()};w.appendChild(all);
   $("items").appendChild(d)});
- $("payer").innerHTML=S.p.map((nm,k)=>'<option value="'+k+'"'+(k===S.payer?" selected":"")+">"+(nm||"؟")+"</option>").join("");
+ const py=$("payer");py.innerHTML="";S.p.forEach((nm,k)=>{const o=document.createElement("option");o.value=k;o.textContent=nm||"؟";if(k===S.payer)o.selected=true;py.appendChild(o)});
  ["svc","tax","disc","tip"].forEach(k=>$(k).value=S[k]);upd(false)}
 function upd(){const c=calc();let h="";
  h+='<div class="tot"><span>مجموع الأصناف</span><b>'+fm(c.sub)+"</b></div>";
@@ -72,7 +74,7 @@ function upd(){const c=calc();let h="";
  let s="<h2 style=\"margin-top:12px\">مين يدفع لمين</h2>";const py=S.payer;let any=false;
  S.p.forEach((nm,k)=>{if(k!==py&&c.share[k]>0.005){any=true;s+='<div class="pay">'+esc(nm||"؟")+" يدفع لـ "+esc(S.p[py]||"؟")+": <b>"+fm(c.share[k])+"</b></div>"}});
  if(!any)s+='<div class="sub">لسه مفيش حاجة</div>';$("settle").innerHTML=s;save()}
-function esc(t){return String(t).replace(/[&<>]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[m]))}
+function esc(t){return String(t).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]))}
 function text(){const c=calc();let t="🧾 حساب الخروجة\n";S.p.forEach((nm,k)=>t+=nm+": "+fm(c.share[k])+"\n");t+="الإجمالي: "+fm(c.total);const py=S.payer;S.p.forEach((nm,k)=>{if(k!==py&&c.share[k]>0.005)t+="\n"+nm+" يدفع لـ "+S.p[py]+": "+fm(c.share[k])});return t}
 $("addP").onclick=()=>{S.p.push("");render()};$("addI").onclick=()=>{S.i.push({n:"",pr:0,w:S.p.map((_,k)=>k)});render()};
 ["svc","tax","disc","tip"].forEach(k=>$(k).oninput=e=>{S[k]=+e.target.value||0;upd()});$("payer").onchange=e=>{S.payer=+e.target.value;upd()};
