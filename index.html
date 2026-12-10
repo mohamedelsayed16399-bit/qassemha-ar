@@ -30,7 +30,7 @@ button.g{background:#26323f;color:#fff}
 <div class="row"><span>خصم (جنيه)</span><input class="sm" id="disc" type="number" value="0" min="0"><span>بقشيش (جنيه)</span><input class="sm" id="tip" type="number" value="0" min="0"></div>
 <div class="row"><span>مين دفع الحساب؟</span><select id="payer"></select></div></div>
 <div class="card"><h2>النتيجة</h2><div id="res"></div><div id="settle"></div>
-<div class="row" style="margin-top:10px"><button class="b" id="copy">انسخ الحساب</button><button class="b g" id="link">انسخ لينك</button></div><div id="msg" class="sub"></div></div>
+<div class="row" style="margin-top:10px"><button class="b" id="copy">انسخ الحساب</button><button class="b g" id="link">انسخ لينك</button><button class="b" id="expBtn">تصدير البيانات</button><button class="b" id="impBtn">استيراد</button><input type="file" id="impFile" accept="application/json,.json" style="display:none"></div><div id="msg" class="sub"></div></div>
 </div>
 <script>
 const $=id=>document.getElementById(id);
@@ -56,8 +56,7 @@ const fm=v=>(Math.round(v*100)/100).toLocaleString("ar-EG",{maximumFractionDigit
 function render(){
  $("people").innerHTML="";S.p.forEach((nm,k)=>{const r=document.createElement("div");r.className="row";const inp=document.createElement("input");inp.maxLength=40;inp.value=nm;const xb=document.createElement("button");xb.className="x";xb.textContent="✕";r.appendChild(inp);r.appendChild(xb);
   inp.oninput=e=>{S.p[k]=e.target.value.slice(0,40);upd(false)};xb.onclick=()=>{if(S.p.length<2)return;S.p.splice(k,1);S.i.forEach(it=>it.w=(it.w||[]).filter(x=>x!==k).map(x=>x>k?x-1:x));if(S.payer>=S.p.length)S.payer=0;else if(S.payer>k)S.payer--;render()};$("people").appendChild(r)});
- $("items").innerHTML="";S.i.forEach((it,k)=>{const d=document.createElement("div");d.style.marginBottom="12px";
-  const row=document.createElement("div");row.className="row";const nameInp=document.createElement("input");nameInp.maxLength=60;nameInp.placeholder="اسم الصنف";nameInp.value=it.n||"";const prInp=document.createElement("input");prInp.className="sm";prInp.type="number";prInp.min="0";prInp.value=Number(it.pr)||0;const xb2=document.createElement("button");xb2.className="x";xb2.textContent="✕";row.appendChild(nameInp);row.appendChild(prInp);row.appendChild(xb2);const whoDiv=document.createElement("div");whoDiv.className="who";d.appendChild(row);d.appendChild(whoDiv);
+ $("items").innerHTML="";S.i.forEach((it,k)=>{const d=document.createElement("div");d.style.marginBottom="12px";  const row=document.createElement("div");row.className="row";const nameInp=document.createElement("input");nameInp.maxLength=60;nameInp.placeholder="اسم الصنف";nameInp.value=it.n||"";const prInp=document.createElement("input");prInp.className="sm";prInp.type="number";prInp.min="0";prInp.value=Number(it.pr)||0;const xb2=document.createElement("button");xb2.className="x";xb2.textContent="✕";row.appendChild(nameInp);row.appendChild(prInp);row.appendChild(xb2);const whoDiv=document.createElement("div");whoDiv.className="who";d.appendChild(row);d.appendChild(whoDiv);
   nameInp.oninput=e=>{it.n=e.target.value.slice(0,60);upd(false)};prInp.oninput=e=>{it.pr=+e.target.value||0;upd(false)};xb2.onclick=()=>{S.i.splice(k,1);render()};
   const w=whoDiv;S.p.forEach((nm,j)=>{const l=document.createElement("label");l.textContent=nm||"؟";if((it.w||[]).includes(j))l.classList.add("on");l.onclick=()=>{it.w=it.w||[];const q=it.w.indexOf(j);q>=0?it.w.splice(q,1):it.w.push(j);render()};w.appendChild(l)});
   const all=document.createElement("label");all.textContent="الكل";all.onclick=()=>{it.w=S.p.map((_,j)=>j);render()};w.appendChild(all);
@@ -87,6 +86,35 @@ function loadGroups(){try{const g=JSON.parse(localStorage.getItem(GKEY)||"[]");r
 function renderGroups(){const g=loadGroups(),el=$("grpList");el.innerHTML="";g.forEach((x,i)=>{const r=document.createElement("div");r.className="row";const b=document.createElement("button");b.className="b g";b.textContent="👥 "+x.name+" ("+x.people.length+")";b.onclick=()=>{S.p=x.people.slice();S.i.forEach(it=>it.w=(it.w||[]).filter(k=>k<S.p.length));S.payer=0;render()};const d=document.createElement("button");d.className="x";d.textContent="✕";d.onclick=()=>{const g2=loadGroups();g2.splice(i,1);try{localStorage.setItem(GKEY,JSON.stringify(g2))}catch(e){}renderGroups()};r.appendChild(b);r.appendChild(d);el.appendChild(r)})}
 $("grpSave").onclick=()=>{const nm=$("grpName").value.trim().slice(0,40);const ppl=S.p.map(x=>x.trim().slice(0,40)).filter(Boolean);if(!nm||ppl.length<2){$("msg").textContent="اكتب اسم المجموعة وضيف شخصين على الأقل";return}const g=loadGroups().filter(x=>x.name!==nm);g.unshift({name:nm.slice(0,40),people:ppl});try{localStorage.setItem(GKEY,JSON.stringify(g.slice(0,20)))}catch(e){}$("grpName").value="";renderGroups();$("msg").textContent="اتحفظت مجموعة «"+nm+"» ✅"};
 load();render();renderGroups();
+
+/* ---- تصدير/استيراد البيانات (منقول من bill-split-ar) ---- */
+(function(){
+  var e=document.getElementById('expBtn'), im=document.getElementById('impBtn'), f=document.getElementById('impFile'), msg=document.getElementById('msg');
+  if(!e||!im||!f) return;
+  e.onclick=function(){
+    try{
+      var blob=new Blob([JSON.stringify(S)],{type:'application/json'});
+      var u=URL.createObjectURL(blob), a=document.createElement('a');
+      a.href=u; a.download='qassemha-backup.json'; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){URL.revokeObjectURL(u);},2000);
+      if(msg) msg.textContent='اتصدّرت نسخة من بياناتك';
+    }catch(err){ if(msg) msg.textContent='مش قادر أصدّر البيانات'; }
+  };
+  im.onclick=function(){ f.click(); };
+  f.onchange=function(ev){
+    var file=ev.target.files&&ev.target.files[0]; if(!file) return;
+    var r=new FileReader();
+    r.onload=function(){
+      try{
+        var o=sanitize(JSON.parse(r.result));
+        if(!o){ if(msg) msg.textContent='الملف مش نسخة صالحة'; return; }
+        S=o; render(); upd(); save();
+        if(msg) msg.textContent='اتسترجعت البيانات من الملف';
+      }catch(err){ if(msg) msg.textContent='الملف مش نسخة صالحة'; }
+    };
+    r.readAsText(file);
+  };
+})();
 </script><script>
 if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').catch(function(){}); }
 </script>
@@ -102,3 +130,4 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
 </div>
 <script src="./install.js" defer></script>
 </body></html>
+
