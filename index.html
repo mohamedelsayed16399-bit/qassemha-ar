@@ -56,8 +56,8 @@ const fm=v=>(Math.round(v*100)/100).toLocaleString("ar-EG",{maximumFractionDigit
 function render(){
  $("people").innerHTML="";S.p.forEach((nm,k)=>{const r=document.createElement("div");r.className="row";const inp=document.createElement("input");inp.maxLength=40;inp.value=nm;const xb=document.createElement("button");xb.className="x";xb.textContent="✕";r.appendChild(inp);r.appendChild(xb);
   inp.oninput=e=>{S.p[k]=e.target.value.slice(0,40);upd(false)};xb.onclick=()=>{if(S.p.length<2)return;S.p.splice(k,1);S.i.forEach(it=>it.w=(it.w||[]).filter(x=>x!==k).map(x=>x>k?x-1:x));if(S.payer>=S.p.length)S.payer=0;else if(S.payer>k)S.payer--;render()};$("people").appendChild(r)});
- $("items").innerHTML="";S.i.forEach((it,k)=>{const d=document.createElement("div");d.style.marginBottom="12px";  const row=document.createElement("div");row.className="row";const nameInp=document.createElement("input");nameInp.maxLength=60;nameInp.placeholder="اسم الصنف";nameInp.value=it.n||"";const prInp=document.createElement("input");prInp.className="sm";prInp.type="number";prInp.min="0";prInp.value=Number(it.pr)||0;const xb2=document.createElement("button");xb2.className="x";xb2.textContent="✕";row.appendChild(nameInp);row.appendChild(prInp);row.appendChild(xb2);const whoDiv=document.createElement("div");whoDiv.className="who";d.appendChild(row);d.appendChild(whoDiv);
-  nameInp.oninput=e=>{it.n=e.target.value.slice(0,60);upd(false)};prInp.oninput=e=>{it.pr=+e.target.value||0;upd(false)};xb2.onclick=()=>{S.i.splice(k,1);render()};
+ $("items").innerHTML="";S.i.forEach((it,k)=>{const d=document.createElement("div");d.style.marginBottom="12px";
+  const row=document.createElement("div");row.className="row";const nameInp=document.createElement("input");nameInp.maxLength=60;nameInp.placeholder="اسم الصنف";nameInp.value=it.n||"";const prInp=document.createElement("input");prInp.className="sm";prInp.type="number";prInp.min="0";prInp.value=Number(it.pr)||0;const xb2=document.createElement("button");xb2.className="x";xb2.textContent="✕";row.appendChild(nameInp);row.appendChild(prInp);row.appendChild(xb2);const whoDiv=document.createElement("div");whoDiv.className="who";d.appendChild(row);d.appendChild(whoDiv);  nameInp.oninput=e=>{it.n=e.target.value.slice(0,60);upd(false)};prInp.oninput=e=>{it.pr=+e.target.value||0;upd(false)};xb2.onclick=()=>{S.i.splice(k,1);render()};
   const w=whoDiv;S.p.forEach((nm,j)=>{const l=document.createElement("label");l.textContent=nm||"؟";if((it.w||[]).includes(j))l.classList.add("on");l.onclick=()=>{it.w=it.w||[];const q=it.w.indexOf(j);q>=0?it.w.splice(q,1):it.w.push(j);render()};w.appendChild(l)});
   const all=document.createElement("label");all.textContent="الكل";all.onclick=()=>{it.w=S.p.map((_,j)=>j);render()};w.appendChild(all);
   $("items").appendChild(d)});
@@ -66,9 +66,12 @@ function render(){
 function upd(){const c=calc();let h="";
  h+='<div class="tot"><span>مجموع الأصناف</span><b>'+fm(c.sub)+"</b></div>";
  if(c.disc)h+='<div class="tot"><span>خصم</span><b>-'+fm(c.disc)+"</b></div>";
- h+='<div class="tot"><span>خدمة</span><b>'+fm(c.svc)+"</b></div><div class=\"tot\"><span>ضريبة</span><b>"+fm(c.tax)+"</b></div>";
+ h+='<div class="tot"><span>خدمة</span><b>'+fm(c.svc)+"</b></div>";
+ h+='<div class="tot"><span>إجمالي قبل الضريبة</span><b>'+fm(Math.max(0,c.sub-c.disc)+c.svc)+"</b></div>";
+ h+='<div class="tot"><span>ضريبة</span><b>'+fm(c.tax)+"</b></div>";
  if(c.tip)h+='<div class="tot"><span>بقشيش</span><b>'+fm(c.tip)+"</b></div>";
  h+='<div class="tot big"><span>الإجمالي</span><b>'+fm(c.total)+"</b></div>";
+ if((+S.svc||0)>0)h+='<div class="sub" style="margin-top:6px">الخدمة '+(+S.svc||0)+'٪ ثم الضريبة '+(+S.tax||0)+'٪ على الإجمالي اللي داخل فيه الخدمة (مش على المجموع لوحده)</div>';
  if(c.un>0.01)h+='<div class="sub" style="color:#f6ad55">⚠️ فيه أصناف مش محدد مين شارك فيها ('+fm(c.un)+") ومش محسوبة على حد</div>";
  h+="<h2 style=\"margin-top:12px\">نصيب كل واحد</h2>";S.p.forEach((nm,k)=>h+='<div class="tot"><span>'+esc(nm||"؟")+"</span><b>"+fm(c.share[k])+"</b></div>");
  $("res").innerHTML=h;
