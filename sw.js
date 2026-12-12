@@ -1,5 +1,5 @@
 // service worker لـqassemha-ar — التحديثات توصل للمستخدم على طول، والأوفلاين كامل (الصفحة + الأيقونات)
-const CACHE = 'qassemha-ar-v12';
+const CACHE = 'qassemha-ar-v13';
 const PREFIX = 'qassemha-ar-';
 const CORE = ['./', './index.html', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './install.js'];
 function isOwnCache(k) { return k.startsWith(PREFIX) && k !== CACHE; }
