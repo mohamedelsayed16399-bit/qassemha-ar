@@ -20,12 +20,13 @@ button.g{background:#26323f;color:#fff}
 .big{font-size:18px;color:#4ade80;font-weight:bold}.who{display:flex;gap:6px;flex-wrap:wrap}.who label{background:#0f1318;border:1px solid #2c3743;border-radius:999px;padding:4px 10px;font-size:13px;cursor:pointer}
 .who input{display:none}.who label.on{background:#4ade80;color:#0b1a10;border-color:#4ade80}
 .pay{padding:8px 0;border-bottom:1px dashed #2c3743}
-</style><style>/* sim-fix3: 200% zoom / narrow viewport overflow */.row{flex-wrap:wrap}.row>*{min-width:0}.row>span{flex:0 1 auto}.row .sm{flex:0 1 78px}.row .b{max-width:100%}</style><style>/* sim-fix4: long unbroken user text must not stretch the page */.app,.card,#res,#settle,#grpList,.who{max-width:100%}.tot>*,.pay,.who label,#grpList button,.sub,button.b{overflow-wrap:anywhere;word-break:break-word;min-width:0}.who label{max-width:100%}input,select{max-width:100%}</style><style>/* ui-fix 2026-12-12: تنسيق أزرار التثبيت والنسخ الاحتياطي (كانت شكلها خام من المتصفح) */
-#pwa-install-btn{display:block;flex:0 0 auto;align-self:center;width:auto;max-width:320px;margin:18px auto 84px;padding:11px 20px;border:0;border-radius:999px;background:#111827;color:#fff;font-family:inherit;font-size:14px;font-weight:700;min-height:44px;box-shadow:0 4px 14px rgba(0,0,0,.18);cursor:pointer}
-#pwa-install-help{display:block;max-width:340px;margin:10px auto 84px;padding:12px 14px;border-radius:12px;background:#fff;color:#111827;box-shadow:0 6px 20px rgba(0,0,0,.18);font-size:14px;line-height:1.7}
+</style><style>/* sim-fix3: 200% zoom / narrow viewport overflow */.row{flex-wrap:wrap}.row>*{min-width:0}.row>span{flex:0 1 auto}.row .sm{flex:0 1 78px}.row .b{max-width:100%}</style><style>/* sim-fix4: long unbroken user text must not stretch the page */.app,.card,#res,#settle,#grpList,.who{max-width:100%}.tot>*,.pay,.who label,#grpList button,.sub,button.b{overflow-wrap:anywhere;word-break:break-word;min-width:0}.who label{max-width:100%}input,select{max-width:100%}</style><style>/* ui-fix 2026-12-12: تنسيق أزرار التثبيت والنسخ الاحتياطي (كانت شكلها خام من المتصفح) + زر التثبيت عائم عشان ميكسّرش تخطيط الصفحة */
+#pwa-install-btn{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:9000;display:block;width:auto;max-width:90vw;margin:0;padding:11px 20px;border:0;border-radius:999px;background:#111827;color:#fff;font-family:inherit;font-size:14px;font-weight:700;min-height:44px;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
+#pwa-install-help{position:fixed;left:8px;right:8px;bottom:70px;z-index:9001;display:block;max-height:60vh;overflow:auto;margin:0;padding:12px 14px;border-radius:12px;background:#fff;color:#111827;box-shadow:0 6px 20px rgba(0,0,0,.25);font-size:14px;line-height:1.7}
 #pwa-install-btn[hidden],#pwa-install-help[hidden]{display:none!important}
 button[onclick^="museExportLS"],button[onclick^="museImportLS"]{min-height:44px;padding:10px 16px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;color:#0f172a;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer}
 </style>
+
 
 </head><body><div class="app">
 <h1>🧾 قسّمها</h1><div class="sub">حساب الخروجة بالعدل، من غير مشاكل ولا آلة حاسبة</div>
